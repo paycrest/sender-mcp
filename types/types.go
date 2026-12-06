@@ -78,7 +78,23 @@ type FiatProviderAccount struct {
 
 // CryptoProviderAccount matches offramp providerAccount crypto receive JSON.
 type CryptoProviderAccount struct {
-	Network        string `json:"network"`
-	ReceiveAddress string `json:"receiveAddress"`
-	ValidUntil     string `json:"validUntil"`
+	Network          string `json:"network"`
+	ReceiveAddress   string `json:"receiveAddress"`
+	ValidUntil       string `json:"validUntil"`
+	AmountToTransfer string `json:"amountToTransfer,omitempty"`
+	Currency         string `json:"currency,omitempty"`
+	Memo             string `json:"memo,omitempty"`
+}
+
+// VerifyAccountMetadata carries optional corridor-specific hints (e.g. KES Mobile/Till/Paybill).
+type VerifyAccountMetadata struct {
+	Channel        string `json:"channel,omitempty" jsonschema:"optional KES channel: Mobile, Till, or Paybill"`
+	BusinessNumber string `json:"businessNumber,omitempty" jsonschema:"optional Paybill business number"`
+}
+
+// VerifyAccountIn is the input for paycrest_verify_account (POST /v2/verify-account).
+type VerifyAccountIn struct {
+	Institution       string                 `json:"institution" jsonschema:"required institution code, e.g. GTBINGLA or SAFAKEPC"`
+	AccountIdentifier string                 `json:"accountIdentifier" jsonschema:"required bank account number, mobile number, Till, or Paybill account"`
+	Metadata          *VerifyAccountMetadata `json:"metadata,omitempty" jsonschema:"optional corridor channel hints (e.g. KES Till/Paybill)"`
 }

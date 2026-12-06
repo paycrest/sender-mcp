@@ -72,3 +72,16 @@ func TestParseRetryAfter(t *testing.T) {
 		t.Fatalf("http-date: got %v ok=%v", d2, ok2)
 	}
 }
+
+func TestParseRetryAfter_overflowAndZero(t *testing.T) {
+	t.Parallel()
+	if d, ok := ParseRetryAfter(http.Header{"Retry-After": {"0"}}); !ok || d != 0 {
+		t.Fatalf("zero: got %v ok=%v", d, ok)
+	}
+	if d, ok := ParseRetryAfter(http.Header{"Retry-After": {"99999999999999999"}}); !ok || d != 86400*time.Second {
+		t.Fatalf("cap: got %v ok=%v", d, ok)
+	}
+	if d, ok := ParseRetryAfter(http.Header{"Retry-After": {"-5"}}); ok || d != 0 {
+		t.Fatalf("negative: got %v ok=%v", d, ok)
+	}
+}

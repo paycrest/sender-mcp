@@ -17,6 +17,10 @@ func ParseRetryAfter(h http.Header) (d time.Duration, ok bool) {
 		return 0, false
 	}
 	if sec, err := strconv.Atoi(ra); err == nil && sec >= 0 {
+		const maxRetryAfterSec = 86400 // 24h cap prevents time.Duration overflow on huge header values
+		if sec > maxRetryAfterSec {
+			sec = maxRetryAfterSec
+		}
 		return time.Duration(sec) * time.Second, true
 	}
 	if t, err := http.ParseTime(ra); err == nil {

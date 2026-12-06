@@ -90,3 +90,27 @@ func TestExtractV2CreateOrderID(t *testing.T) {
 		t.Fatalf("id=%q ok=%v", id, ok)
 	}
 }
+
+func Test_appendCreateOrderProviderSummary_offrampCrypto_withAmountCurrencyMemo(t *testing.T) {
+	raw := `{"status":"success","message":"ok","data":{"providerAccount":{"network":"base","receiveAddress":"0xabc","validUntil":"2026-01-15T12:00:00Z","amountToTransfer":"25.5","currency":"USDC","memo":"ref-42"}}}`
+	out := string(appendCreateOrderProviderSummary([]byte(raw)))
+	for _, want := range []string{
+		"amountToTransfer: 25.5",
+		"currency: USDC",
+		"memo: ref-42",
+		`After you send the USDC, reply "paid" or "I have paid"`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("expected %q in:\n%s", want, out)
+		}
+	}
+}
+
+func Test_appendCreateOrderWatchHint_quotesID(t *testing.T) {
+	raw := `{"status":"success","message":"ok","data":{"id":"ord\"special\\1"}}`
+	out := string(appendCreateOrderWatchHint([]byte(raw)))
+	want := `Call paycrest_watch_sender_order with {"id":"ord\"special\\1"}`
+	if !strings.Contains(out, want) {
+		t.Fatalf("expected %q in:\n%s", want, out)
+	}
+}

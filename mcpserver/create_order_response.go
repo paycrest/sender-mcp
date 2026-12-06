@@ -121,7 +121,20 @@ func appendCreateOrderProviderSummary(apiBody []byte) []byte {
 		b.WriteString("network: " + crypto.Network + "\n")
 		b.WriteString("receiveAddress: " + crypto.ReceiveAddress + "\n")
 		b.WriteString("validUntil: " + crypto.ValidUntil + "\n")
-		writeAfterPayTypePaidReminder(&b, `After you send funds, reply "paid" or "I have paid"`)
+		if crypto.AmountToTransfer != "" {
+			b.WriteString("amountToTransfer: " + crypto.AmountToTransfer + "\n")
+		}
+		if crypto.Currency != "" {
+			b.WriteString("currency: " + crypto.Currency + "\n")
+		}
+		if crypto.Memo != "" {
+			b.WriteString("memo: " + crypto.Memo + "\n")
+		}
+		paidLine := `After you send funds, reply "paid" or "I have paid"`
+		if cur := strings.TrimSpace(crypto.Currency); cur != "" {
+			paidLine = fmt.Sprintf(`After you send the %s, reply "paid" or "I have paid"`, cur)
+		}
+		writeAfterPayTypePaidReminder(&b, paidLine)
 		return []byte(b.String())
 	}
 
@@ -156,7 +169,7 @@ func appendCreateOrderWatchHint(apiBody []byte) []byte {
 	}
 	b.WriteString("\n\n--- Status polling ---\n")
 	fmt.Fprintf(&b, "Order id: %s\n", d.ID)
-	fmt.Fprintf(&b, "Call paycrest_watch_sender_order with {\"id\":\"%s\"} (optional: \"poll_interval_sec\":10, \"max_wait_sec\":3600; max %d) to poll GET /v2/sender/orders until settled, cancelled, refunded, or expired.\n", d.ID, types.WatchWaitMaxSec)
+	fmt.Fprintf(&b, "Call paycrest_watch_sender_order with {\"id\":%q} (optional: \"poll_interval_sec\":10, \"max_wait_sec\":3600; max %d) to poll GET /v2/sender/orders until settled, cancelled, refunded, or expired.\n", d.ID, types.WatchWaitMaxSec)
 	return []byte(b.String())
 }
 
